@@ -10,6 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
@@ -60,13 +61,13 @@ public class AggroIndicatorMod {
 		if (event.getEntity() instanceof Mob mob && !mob.level().isClientSide()) {
 			if (event.getNewAboutToBeSetTarget() instanceof Player player) {
 				if (IndicatorConfig.COMMON.initialAggro.get() && mob.getTarget() == player) return;
-				if (isInvalid(mob.getType())) return;
+				if (isInvalid(mob)) return;
 
 				if (player instanceof ServerPlayer serverPlayer && !(player instanceof FakePlayer)) {
 					if (knownAggroEntities.contains(mob.getId())) {
 						return;
 					}
-					int duration = mob.getType().is(UNFADING) ? Integer.MAX_VALUE : IndicatorConfig.COMMON.indicatorDuration.get();
+					int duration = mob.is(UNFADING) ? Integer.MAX_VALUE : IndicatorConfig.COMMON.indicatorDuration.get();
 					PacketDistributor.sendToPlayer(serverPlayer, new IndicateAggroPayload(mob.getId(), duration));
 					knownAggroEntities.add(mob.getId());
 				}
@@ -81,8 +82,8 @@ public class AggroIndicatorMod {
 		}
 	}
 
-	private boolean isInvalid(EntityType<?> entityType) {
-		boolean isBlacklisted = entityType.is(BLACKLIST);
+	private boolean isInvalid(LivingEntity livingEntity) {
+		boolean isBlacklisted = livingEntity.is(BLACKLIST);
 		return IndicatorConfig.COMMON.invertBlacklist.get() != isBlacklisted;
 	}
 
